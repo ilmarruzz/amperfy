@@ -665,6 +665,17 @@ class MiniPlayerView: UIView {
 
   public func configureForiOS() {
     playerHandler = PlayerUIHandler(player: player, style: .miniPlayeriOS)
+    backgroundColor = UIColor(red: 0.16, green: 0.18, blue: 0.17, alpha: 1)
+    layer.cornerRadius = 11
+    layer.masksToBounds = true
+    artworkImage.layer.cornerRadius = 6
+    artworkImage.layer.masksToBounds = true
+    playButton.tintColor = .white
+    nextButton.tintColor = .white
+    titleLabel.textAlignment = .left
+    subtitleLabel.textAlignment = .left
+    timeSlider.minimumTrackTintColor = .white
+    timeSlider.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.35)
     let miniPlayerGotTouchedView = UIView()
     let tapGesture = UITapGestureRecognizer(target: self, action: #selector(miniPlayerGotTouched))
     addGestureRecognizer(tapGesture)
@@ -875,7 +886,7 @@ class MiniPlayerView: UIView {
   }
 
   func refreshPlayer() {
-    if traitCollection.userInterfaceStyle == .dark {
+    if traitCollection.userInterfaceStyle == .dark || traitCollection.userInterfaceIdiom == .phone {
       titleLabel.textColor = .white
       subtitleLabel.textColor = .lightGray
     } else {
@@ -916,7 +927,8 @@ class MiniPlayerView: UIView {
     let container = UIVisualEffectView()
     let glassEffect = UIGlassEffect(style: .regular)
     glassEffect.isInteractive = false
-    container.effect = glassEffect
+    // Use a solid tinted accessory instead of the default clear-glass appearance on iPhone.
+    container.effect = traitCollection.userInterfaceIdiom == .phone ? nil : glassEffect
     container.contentView.addSubview(self)
 
     container.translatesAutoresizingMaskIntoConstraints = false

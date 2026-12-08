@@ -147,7 +147,16 @@ extension PopupPlayerVC {
   }
 
   internal func applyGradientBackground() {
-    let colors = artworkGradientColors.compactMap { $0.cgColor }
+    // Blend the cover-art palette into a dark finish, like Spotify's Now Playing screen.
+    let colors: [CGColor]
+    if traitCollection.userInterfaceIdiom == .phone {
+      let leading = artworkGradientColors.first ?? UIColor.darkGray
+      colors = [leading.withAlphaComponent(0.9).cgColor,
+                leading.withAlphaComponent(0.55).cgColor,
+                UIColor(red: 0.055, green: 0.055, blue: 0.055, alpha: 1).cgColor]
+    } else {
+      colors = artworkGradientColors.map { $0.cgColor }
+    }
     // remove existing gradient layer
     backgroundImage.layer.sublayers?.forEach { layer in
       if layer is CAGradientLayer {

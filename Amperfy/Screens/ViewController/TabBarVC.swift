@@ -44,6 +44,13 @@ class TabBarVC: UITabBarController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    // Spotify-inspired dark navigation on iPhone while preserving the original tab behavior.
+    if traitCollection.userInterfaceIdiom == .phone {
+      overrideUserInterfaceStyle = .dark
+      view.backgroundColor = UIColor(red: 0.045, green: 0.045, blue: 0.045, alpha: 1)
+      tabBar.tintColor = UIColor(red: 0.12, green: 0.84, blue: 0.39, alpha: 1)
+      tabBar.unselectedItemTintColor = .lightGray
+    }
     var fixTabs = [UITab]()
 
     searchTab = UISearchTab { _ in
@@ -53,7 +60,6 @@ class TabBarVC: UITabBarController {
       )
     }
     searchTab!.automaticallyActivatesSearch = true
-    fixTabs.append(searchTab!)
 
     homeTab = UITab(
       title: TabNavigatorItem.home.title,
@@ -66,6 +72,7 @@ class TabBarVC: UITabBarController {
       )
     }
     fixTabs.append(homeTab!)
+    fixTabs.append(searchTab!)
 
     // all library tabs in the order arranged by the user, the ones not in use are hidden
     let librarySettings = appDelegate.storage.settings.accounts

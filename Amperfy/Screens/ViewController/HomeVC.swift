@@ -32,7 +32,7 @@ final class HomeVC: UICollectionViewController {
   private var dataSource: UICollectionViewDiffableDataSource<HomeSection, HomeItem>!
   private let log = OSLog(subsystem: "Amperfy", category: "HomeVC")
 
-  private static let itemWidth: CGFloat = 160.0
+  private static let itemWidth: CGFloat = 170.0
 
   private var userButton: UIButton?
   private var userBarButtonItem: UIBarButtonItem?
@@ -72,6 +72,15 @@ final class HomeVC: UICollectionViewController {
     // ensures that the collection view stops placing items under the sidebar
     collectionView.contentInsetAdjustmentBehavior = .scrollableAxes
     title = "Home"
+    if traitCollection.userInterfaceIdiom == .phone {
+      collectionView.backgroundColor = UIColor(red: 0.045, green: 0.045, blue: 0.045, alpha: 1)
+      navigationController?.navigationBar.tintColor = UIColor(red: 0.12, green: 0.84, blue: 0.39, alpha: 1)
+      navigationController?.navigationBar.largeTitleTextAttributes = [
+        .foregroundColor: UIColor.white,
+        .font: UIFont.systemFont(ofSize: 34, weight: .bold),
+      ]
+      navigationController?.navigationBar.titleTextAttributes = [.foregroundColor: UIColor.white]
+    }
 
     accountNotificationHandler = AccountNotificationHandler(
       storage: appDelegate.storage,
@@ -154,12 +163,12 @@ final class HomeVC: UICollectionViewController {
 
       let sectionLayout = NSCollectionLayoutSection(group: group)
       sectionLayout.orthogonalScrollingBehavior = .continuous
-      sectionLayout.interGroupSpacing = 12
+      sectionLayout.interGroupSpacing = 14
       sectionLayout.contentInsets = NSDirectionalEdgeInsets(
-        top: 8,
-        leading: 16,
-        bottom: 24,
-        trailing: 16
+        top: 12,
+        leading: 20,
+        bottom: 28,
+        trailing: 20
       )
 
       // Header
@@ -184,7 +193,9 @@ final class HomeVC: UICollectionViewController {
   // MARK: - CollectionView Setup
 
   private func configureCollectionView() {
-    collectionView.backgroundColor = .systemBackground
+    if traitCollection.userInterfaceIdiom != .phone {
+      collectionView.backgroundColor = .systemBackground
+    }
     collectionView.register(
       UINib(nibName: AlbumCollectionCell.typeName, bundle: .main),
       forCellWithReuseIdentifier: AlbumCollectionCell.typeName
@@ -456,6 +467,8 @@ final class SectionHeaderView: UICollectionReusableView {
     lbl.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: font)
     lbl.adjustsFontForContentSizeCategory = true
     lbl.textColor = .label
+    lbl.numberOfLines = 1
+    lbl.font = UIFont.systemFont(ofSize: 21, weight: .bold)
     return lbl
   }()
 

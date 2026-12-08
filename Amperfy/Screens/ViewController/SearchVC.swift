@@ -150,6 +150,11 @@ class SearchVC: BasicTableViewController {
     diffableDataSource = createDiffableDataSource()
     /// Assign the data source to your collection view.
     tableView.dataSource = diffableDataSource
+    if traitCollection.userInterfaceIdiom == .phone {
+      tableView.backgroundColor = UIColor(red: 0.045, green: 0.045, blue: 0.045, alpha: 1)
+      tableView.tintColor = UIColor(red: 0.12, green: 0.84, blue: 0.39, alpha: 1)
+      navigationController?.navigationBar.tintColor = tableView.tintColor
+    }
 
     accountObjectId = account.managedObject.objectID
     searchHistory = appDelegate.storage.main.library.getSearchHistory(for: account)

@@ -61,6 +61,10 @@ class LibraryVC: KeyCommandCollectionViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     navigationController?.navigationBar.prefersLargeTitles = true
+    if traitCollection.userInterfaceIdiom == .phone {
+      collectionView.backgroundColor = UIColor(red: 0.045, green: 0.045, blue: 0.045, alpha: 1)
+      navigationController?.navigationBar.tintColor = UIColor(red: 0.12, green: 0.84, blue: 0.39, alpha: 1)
+    }
     libraryItemConfigurator.viewDidLoad(
       navigationItem: navigationItem,
       collectionView: collectionView
