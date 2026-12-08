@@ -1,0 +1,73 @@
+name: Build Amperfy iOS (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/spotify-style-ios-ci
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    name: Build unsigned iPhone app
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26'
+
+      - name: Show build environment
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build for physical iPhone (no Apple signing secrets)
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Amperfy.xcodeproj \
+            -scheme Amperfy \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/AmperfyDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS= \
+            build 2>&1 | tee "$RUNNER_TEMP/ios-build.log"
+
+      - name: Package unsigned IPA (requires external signing before installation)
+        shell: bash
+        run: |
+          APP="$RUNNER_TEMP/AmperfyDerivedData/Build/Products/Release-iphoneos/Amperfy.app"
+          test -d "$APP"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -qry "Amperfy-unsigned.ipa" Payload
+
+      - name: Upload unsigned IPA and build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amperfy-ios-build
+          path: |
+            ${{ runner.temp }}/Amperfy-unsigned.ipa
+            ${{ runner.temp }}/ios-build.log
+          if-no-files-found: warn
+          retention-days: 7
