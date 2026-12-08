@@ -468,6 +468,7 @@ final class SectionHeaderView: UICollectionReusableView {
     lbl.adjustsFontForContentSizeCategory = true
     lbl.textColor = .label
     lbl.numberOfLines = 1
+    lbl.font = UIFont.systemFont(ofSize: 21, weight: .bold)
     return lbl
   }()
 
