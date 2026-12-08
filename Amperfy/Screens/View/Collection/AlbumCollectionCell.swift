@@ -113,6 +113,12 @@ class AlbumCollectionCell: BasicCollectionCell {
   ) {
     self.container = container
     self.rootView = rootView
+    if traitCollection.userInterfaceIdiom == .phone {
+      titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+      titleLabel.textColor = .white
+      subtitleLabel.font = .systemFont(ofSize: 12, weight: .regular)
+      subtitleLabel.textColor = .lightGray
+    }
     titleLabel.text = container.name
     subtitleLabel.text = container.subtitle
     entityImage.display(
